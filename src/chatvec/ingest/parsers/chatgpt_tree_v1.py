@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from chatvec.domain.models import Message, Provenance
@@ -32,7 +32,10 @@ class ChatGPTTreeParser:
                 msg = node.get("message")
                 if not isinstance(msg, dict):
                     continue
-                role = ((msg.get("author") or {}).get("role"))
+                author = msg.get("author")
+                if not isinstance(author, dict):
+                    continue
+                role = author.get("role")
                 if role not in {"user", "assistant", "system"}:
                     continue
                 text = _extract_message_text(msg)
@@ -77,4 +80,4 @@ def _extract_message_text(message: dict[str, Any]) -> str:
 def _iso(value: float | None) -> str | None:
     if value is None:
         return None
-    return datetime.fromtimestamp(value).isoformat()
+    return datetime.fromtimestamp(value, tz=timezone.utc).isoformat()

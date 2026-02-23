@@ -40,7 +40,7 @@ where = ["src"]
 line-length = 100
 target-version = "py311"
 lint.select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
-lint.ignore = ["E501", "B008"]
+lint.ignore = ["E501", "B008", "UP017"]
 
 [tool.mypy]
 python_version = "3.11"
@@ -70,7 +70,7 @@ show_missing = true
 [[tool.mypy.overrides]]
 module = ["chatvec.cli"]
 disallow_untyped_defs = false
-ignore_errors = true
+disable_error_code = ["untyped-decorator"]
 
 [[tool.mypy.overrides]]
 module = ["tests.*"]

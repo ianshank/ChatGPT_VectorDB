@@ -27,17 +27,19 @@ class JsonFormatter(logging.Formatter):
 
 
 def setup_logging(level: str, use_json: bool) -> None:
-    root = logging.getLogger()
-    root.handlers.clear()
-    root.setLevel(getattr(logging, level))
+    logger = logging.getLogger("chatvec")
+    logger.handlers.clear()
+    logger.setLevel(getattr(logging, level))
+    logger.propagate = False
 
     handler = logging.StreamHandler(sys.stdout)
     if use_json:
         handler.setFormatter(JsonFormatter())
     else:
         handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
-    root.addHandler(handler)
+    logger.addHandler(handler)
 
 
 def get_logger(name: str, run_id: str | None = None) -> logging.LoggerAdapter[logging.Logger]:
-    return logging.LoggerAdapter(logging.getLogger(name), {"run_id": run_id} if run_id else {})
+    base_name = name if name.startswith("chatvec") else f"chatvec.{name}"
+    return logging.LoggerAdapter(logging.getLogger(base_name), {"run_id": run_id} if run_id else {})

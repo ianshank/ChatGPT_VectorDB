@@ -20,3 +20,21 @@ def test_tree_parser_extracts_parts() -> None:
     messages = ChatGPTTreeParser().parse(payload)
     assert len(messages) == 1
     assert messages[0].text == "hello"
+
+
+def test_tree_parser_skips_invalid_author_shape() -> None:
+    payload: list[object] = [
+        {
+            "id": "cid",
+            "mapping": {
+                "n1": {
+                    "message": {
+                        "author": "user",
+                        "content": {"parts": ["hello"]},
+                    }
+                }
+            },
+        }
+    ]
+    messages = ChatGPTTreeParser().parse(payload)
+    assert messages == []

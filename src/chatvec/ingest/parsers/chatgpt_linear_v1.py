@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from chatvec.domain.models import Message, Provenance
 
@@ -47,5 +47,5 @@ class ChatGPTLinearParser:
 
 def _iso(value: object) -> str | None:
     if isinstance(value, (int, float)):
-        return datetime.fromtimestamp(value).isoformat()
+        return datetime.fromtimestamp(value, tz=timezone.utc).isoformat()
     return None

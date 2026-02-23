@@ -36,8 +36,6 @@ except ImportError:  # pragma: no cover
 from chatvec.config import Settings, resolve_settings
 from chatvec.embed.factory import make_embedder
 from chatvec.exporter.jsonl import export_instruction_jsonl
-from chatvec.ingest.build_docs import build_chunks, build_documents
-from chatvec.ingest.detector import ExportDetector
 from chatvec.ingest.service import IngestService
 from chatvec.logging import get_logger, new_run_id, setup_logging
 from chatvec.query.service import QueryService
@@ -67,7 +65,7 @@ def validate_export(path: Path = typer.Option(..., "--path", "-p", exists=True))
     log = get_logger("chatvec.validate", run_id=rid)
     settings = _settings()
     artifact = load_export_artifact(path, max_bytes=settings.limits.max_export_bytes)
-    log.info("validate_export.success", extra={"run_id": rid})
+    log.info("validate_export.success")
     rich_print(f"[green]OK[/green] source={artifact.source_type} member={artifact.selected_member}")
 
 
@@ -102,14 +100,10 @@ def export_jsonl(
 ) -> None:
     settings = _settings()
     artifact = load_export_artifact(path, max_bytes=settings.limits.max_export_bytes)
-    parser = ExportDetector().select_parser(artifact.payload)
-    messages = parser.parse(artifact.payload)
-    chunks = build_chunks(
-        build_documents(messages),
-        max_chars=settings.ingest.chunking.max_chars,
-        overlap=settings.ingest.chunking.overlap,
-        schema_version=settings.ingest.ids.schema_version,
-    )
+    embedder = make_embedder(settings.embed)
+    store = make_store(settings)
+    service = IngestService(settings=settings, embedder=embedder, store=store)
+    chunks, _ = service.prepare_chunks(artifact)
     count = export_instruction_jsonl(chunks, output)
     rich_print(f"[green]Exported[/green] rows={count} -> {output}")
 
