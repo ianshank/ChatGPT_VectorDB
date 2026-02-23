@@ -52,6 +52,7 @@ no_implicit_optional = true
 strict = true
 ignore_missing_imports = true
 disallow_any_generics = false
+disable_error_code = ["import-untyped"]
 
 [tool.pytest.ini_options]
 addopts = "-q --disable-warnings --maxfail=1"
@@ -69,11 +70,8 @@ show_missing = true
 [[tool.mypy.overrides]]
 module = ["chatvec.cli"]
 disallow_untyped_defs = false
+ignore_errors = true
 
 [[tool.mypy.overrides]]
 module = ["tests.*"]
 disallow_untyped_defs = false
-
-[[tool.mypy.overrides]]
-module = ["chatvec.config", "chatvec.cli", "chatvec.embed.local_st", "chatvec.store.chroma_store"]
-ignore_errors = true

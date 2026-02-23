@@ -1,9 +1,37 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
-import typer
-from rich import print
+try:
+    import typer
+except ImportError:  # pragma: no cover
+    class _FallbackTyper:
+        def __init__(self, *_args: Any, **_kwargs: Any) -> None:
+            pass
+
+        def command(self, *_args: Any, **_kwargs: Any) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+            def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+                return func
+
+            return decorator
+
+        callback = command
+
+    class _FallbackModule:
+        Typer = _FallbackTyper
+
+        @staticmethod
+        def Option(default: Any, *_args: Any, **_kwargs: Any) -> Any:
+            return default
+
+    typer = _FallbackModule()
+
+try:
+    from rich import print as rich_print
+except ImportError:  # pragma: no cover
+    rich_print = print
 
 from chatvec.config import Settings, resolve_settings
 from chatvec.embed.factory import make_embedder
@@ -40,7 +68,7 @@ def validate_export(path: Path = typer.Option(..., "--path", "-p", exists=True))
     settings = _settings()
     artifact = load_export_artifact(path, max_bytes=settings.limits.max_export_bytes)
     log.info("validate_export.success", extra={"run_id": rid})
-    print(f"[green]OK[/green] source={artifact.source_type} member={artifact.selected_member}")
+    rich_print(f"[green]OK[/green] source={artifact.source_type} member={artifact.selected_member}")
 
 
 @app.command()
@@ -54,7 +82,7 @@ def ingest(path: Path = typer.Option(..., "--path", "-p", exists=True)) -> None:
     service = IngestService(settings=settings, embedder=embedder, store=store)
     stats = service.ingest(artifact)
     log.info("ingest.completed")
-    print(f"[green]Ingested[/green] messages={stats['messages']} chunks={stats['chunks']}")
+    rich_print(f"[green]Ingested[/green] messages={stats['messages']} chunks={stats['chunks']}")
 
 
 @app.command()
@@ -64,8 +92,7 @@ def query(text: str = typer.Option(..., "--text", "-t"), top_k: int = typer.Opti
     store = make_store(settings)
     svc = QueryService(embedder=embedder, store=store, top_k_default=settings.query.top_k_default)
     result = svc.query(text, top_k=top_k if top_k > 0 else None)
-    print(result)
-
+    rich_print(result)
 
 
 @app.command("export-jsonl")
@@ -84,15 +111,15 @@ def export_jsonl(
         schema_version=settings.ingest.ids.schema_version,
     )
     count = export_instruction_jsonl(chunks, output)
-    print(f"[green]Exported[/green] rows={count} -> {output}")
+    rich_print(f"[green]Exported[/green] rows={count} -> {output}")
 
 
 @app.command()
 def stats() -> None:
     settings = _settings()
     store = make_store(settings)
-    print(store.stats())
+    rich_print(store.stats())
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     app()

@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
-from chatvec.config import Settings
 from chatvec.store.base import VectorStore
 from chatvec.store.chroma_store import ChromaVectorStore
 from chatvec.store.memory_store import MemoryVectorStore
 
 
-def make_store(settings: Settings) -> VectorStore:
+def make_store(settings: Any) -> VectorStore:
     if settings.store.backend == "memory":
         return MemoryVectorStore()
     if settings.store.backend == "chroma":

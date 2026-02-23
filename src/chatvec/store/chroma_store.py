@@ -26,7 +26,8 @@ class ChromaVectorStore:
         self._collection.upsert(ids=ids, embeddings=vectors, metadatas=metadatas, documents=documents)
 
     def query(self, vector: list[float], top_k: int) -> dict[str, Any]:
-        return self._collection.query(query_embeddings=[vector], n_results=top_k)
+        result = self._collection.query(query_embeddings=[vector], n_results=top_k)
+        return dict(result)
 
     def stats(self) -> dict[str, Any]:
         return {"backend": "chroma", "count": self._collection.count()}

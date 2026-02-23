@@ -17,4 +17,5 @@ class LocalSentenceTransformerProvider:
         self._normalize = normalize
 
     def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
-        return self._model.encode(list(texts), normalize_embeddings=self._normalize).tolist()
+        encoded = self._model.encode(list(texts), normalize_embeddings=self._normalize).tolist()
+        return [list(map(float, row)) for row in encoded]
