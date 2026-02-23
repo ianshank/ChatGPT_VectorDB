@@ -1,0 +1,43 @@
+app:
+  name: "chatvec"
+  env: "dev"
+  debug: false
+
+paths:
+  data_dir: ""
+  artifacts_dir: ".chatvec_artifacts"
+  store_dir: ".chatvec_store"
+
+ingest:
+  chunking:
+    strategy: "char"
+    max_chars: 1800
+    overlap: 200
+  redaction:
+    enabled: true
+    mode: "safe"
+  ids:
+    schema_version: "v1"
+
+embed:
+  provider: "stub"
+  batch_size: 256
+  normalize: true
+  local_st:
+    model_name: "BAAI/bge-small-en-v1.5"
+
+store:
+  backend: "memory"
+  chroma:
+    collection: "chat_history"
+    telemetry: false
+
+query:
+  top_k_default: 8
+
+logging:
+  level: "INFO"
+  json: true
+
+limits:
+  max_export_bytes: 20000000
